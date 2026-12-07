@@ -24,7 +24,7 @@ interface BoardState {
   deleteList: (boardId: string, listId: string) => void
 
   addCard: (listId: string, title: string) => void
-  renameCard: (cardId: string, title: string) => void
+  updateCard: (cardId: string, patch: Partial<Omit<Card, 'id'>>) => void
   deleteCard: (listId: string, cardId: string) => void
 
   // Phase 2: drag and drop
@@ -101,8 +101,13 @@ export const useBoardStore = create<BoardState>()(
           }
         }),
 
-      renameCard: (cardId, title) =>
-        set((s) => ({ cards: { ...s.cards, [cardId]: { ...s.cards[cardId], title } } })),
+      // One generic action for title, description, labels and due date.
+      updateCard: (cardId, patch) =>
+        set((s) => {
+          const card = s.cards[cardId]
+          if (!card) return s
+          return { cards: { ...s.cards, [cardId]: { ...card, ...patch } } }
+        }),
 
       deleteCard: (listId, cardId) =>
         set((s) => {

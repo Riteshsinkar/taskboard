@@ -106,3 +106,51 @@ a { color: var(--accent); }
 .cards { min-height: 8px; }
 .card-overlay { cursor: grabbing; box-shadow: 0 8px 24px rgb(15 22 36 / 0.25); border-color: var(--accent); padding: 10px 14px; }
 .list-overlay { flex-direction: row; justify-content: space-between; cursor: grabbing; box-shadow: 0 8px 24px rgb(15 22 36 / 0.25); border-color: var(--accent); width: 280px; }
+
+/* Phase 3: card details, labels, due dates, filters */
+.card-body { all: unset; box-sizing: border-box; cursor: pointer; flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; padding: 2px 4px; border-radius: 4px; overflow-wrap: anywhere; }
+.card-body:hover { background: color-mix(in srgb, var(--accent) 8%, transparent); }
+.card-body:focus-visible { outline: 2px solid var(--accent); }
+.card-title { font-weight: 500; }
+.meta { display: flex; flex-wrap: wrap; gap: 10px; font-size: 0.75rem; color: var(--muted); }
+.due { font-weight: 600; }
+.due-soon { color: #a85d00; }
+.due-overdue { color: var(--danger); }
+@media (prefers-color-scheme: dark) { .due-soon { color: #ffb454; } }
+.handle:disabled { opacity: 0.3; cursor: not-allowed; }
+
+.chips, .chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { --c: #888; display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: 0.72rem; font-weight: 600; line-height: 1.4; padding: 1px 8px; border-radius: 999px; color: var(--ink); background: color-mix(in srgb, var(--c) 16%, var(--card)); border: 1px solid color-mix(in srgb, var(--c) 50%, transparent); }
+.chip::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+.chip-toggle { cursor: pointer; }
+.chip-toggle:hover { background: color-mix(in srgb, var(--c) 28%, var(--card)); }
+.chip-toggle[aria-pressed='true'] { background: color-mix(in srgb, var(--c) 38%, var(--card)); border-color: var(--c); box-shadow: inset 0 0 0 1px var(--c); }
+.chip-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.filters { margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.search { font: inherit; font-size: 0.9rem; padding: 6px 10px; width: 180px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); color: var(--ink); }
+.search:focus { border-color: var(--accent); outline: none; }
+.filter-note { font-size: 0.8rem; color: var(--muted); }
+
+.modal { width: min(560px, 92vw); max-height: 90vh; padding: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); }
+.modal::backdrop { background: rgb(10 15 25 / 0.55); }
+.modal-inner { display: flex; flex-direction: column; gap: 18px; padding: 22px; }
+.modal-title { font: inherit; font-size: 1.3rem; font-weight: 800; letter-spacing: -0.02em; width: 100%; padding: 4px 6px; border: 1px solid transparent; border-radius: 6px; background: transparent; color: inherit; }
+.modal-title:hover { border-color: var(--line); }
+.modal-title:focus { border-color: var(--accent); outline: none; background: var(--card); }
+.field { display: flex; flex-direction: column; gap: 8px; }
+.field-label { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.due-row { display: flex; align-items: center; gap: 8px; }
+.modal input[type='date'], .modal textarea { font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); color: var(--ink); }
+.modal textarea { width: 100%; resize: vertical; min-height: 110px; }
+.modal input[type='date']:focus, .modal textarea:focus { border-color: var(--accent); outline: none; }
+.modal-actions { display: flex; align-items: center; gap: 12px; }
+.autosave { margin-left: auto; font-size: 0.8rem; color: var(--muted); }
+.btn-danger { background: transparent; color: var(--danger); border: 1px solid color-mix(in srgb, var(--danger) 50%, transparent); }
+.btn-danger:hover { background: color-mix(in srgb, var(--danger) 12%, transparent); }
+
+@media (max-width: 600px) {
+  .filters { margin-left: 0; width: 100%; }
+  .search { width: 100%; }
+  .board-bar { flex-wrap: wrap; }
+}

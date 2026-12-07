@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import {
   closestCorners,
@@ -15,6 +15,9 @@ import {
 } from '@dnd-kit/core'
 import { horizontalListSortingStrategy, sortableKeyboardCoordinates, SortableContext } from '@dnd-kit/sortable'
 import { useBoardStore } from '../store/useBoardStore'
+import { useUiStore } from '../store/useUiStore'
+import CardModal from '../components/CardModal'
+import FilterBar from '../components/FilterBar'
 import AddForm from '../components/AddForm'
 import EditableTitle from '../components/EditableTitle'
 import ListColumn from '../components/ListColumn'
@@ -63,6 +66,16 @@ export default function BoardPage() {
   const reorderLists = useBoardStore((s) => s.reorderLists)
 
   const [active, setActive] = useState<{ id: string; kind: DragKind } | null>(null)
+  const openCardId = useUiStore((s) => s.openCardId)
+
+  // Leaving a board (or switching boards) closes the modal and clears filters.
+  useEffect(
+    () => () => {
+      useUiStore.getState().closeCard()
+      useUiStore.getState().clearFilters()
+    },
+    [boardId]
+  )
 
   const sensors = useSensors(
     // Require a small movement so a plain click never starts a drag.
@@ -134,6 +147,7 @@ export default function BoardPage() {
       <div className="board-bar">
         <Link to="/" className="back">All boards</Link>
         <EditableTitle className="board-title" value={board.title} onSave={(t) => renameBoard(boardId, t)} />
+        <FilterBar />
       </div>
 
       <DndContext
@@ -162,6 +176,8 @@ export default function BoardPage() {
 
         <DragOverlay>{active ? <DragPreview id={active.id} kind={active.kind} /> : null}</DragOverlay>
       </DndContext>
+
+      {openCardId && <CardModal key={openCardId} cardId={openCardId} />}
     </main>
   )
 }

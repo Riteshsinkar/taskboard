@@ -21,6 +21,6 @@ src/
 ## Roadmap
 - [x] Phase 1: foundation, routing, state, CRUD UI
 - [x] Phase 2: drag and drop (dnd-kit)
-- [ ] Phase 3: card details modal, labels, search/filter
+- [x] Phase 3: card details modal, labels, due dates, search/filter
 - [ ] Phase 4: auth and backend
 - [ ] Phase 5: polish, tests, deploy

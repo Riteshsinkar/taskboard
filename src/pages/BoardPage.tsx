@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import {
   closestCorners,
@@ -15,6 +15,7 @@ import {
 } from '@dnd-kit/core'
 import { horizontalListSortingStrategy, sortableKeyboardCoordinates, SortableContext } from '@dnd-kit/sortable'
 import { useBoardStore } from '../store/useBoardStore'
+import type { List } from '../types'
 import { useUiStore } from '../store/useUiStore'
 import CardModal from '../components/CardModal'
 import FilterBar from '../components/FilterBar'
@@ -64,9 +65,12 @@ export default function BoardPage() {
   const addList = useBoardStore((s) => s.addList)
   const moveCard = useBoardStore((s) => s.moveCard)
   const reorderLists = useBoardStore((s) => s.reorderLists)
+  const commitCardPosition = useBoardStore((s) => s.commitCardPosition)
 
   const [active, setActive] = useState<{ id: string; kind: DragKind } | null>(null)
   const openCardId = useUiStore((s) => s.openCardId)
+  // Lists as they were when a drag began, so a cancelled drag can be undone.
+  const snapshot = useRef<Record<string, List> | null>(null)
 
   // Leaving a board (or switching boards) closes the modal and clears filters.
   useEffect(
@@ -93,6 +97,7 @@ export default function BoardPage() {
   }
 
   const handleDragStart = (e: DragStartEvent) => {
+    snapshot.current = useBoardStore.getState().lists
     setActive({ id: String(e.active.id), kind: e.active.data.current?.type as DragKind })
   }
 
@@ -118,13 +123,27 @@ export default function BoardPage() {
     moveCard(activeId, toListId, index)
   }
 
+  const restoreSnapshot = () => {
+    if (snapshot.current) useBoardStore.setState({ lists: snapshot.current })
+    snapshot.current = null
+  }
+
+  const handleDragCancel = () => {
+    setActive(null)
+    restoreSnapshot()
+  }
+
   const handleDragEnd = ({ active, over }: DragEndEvent) => {
     setActive(null)
-    if (!over) return
+    if (!over) {
+      restoreSnapshot() // dropped outside any list: undo the live moves
+      return
+    }
 
     const activeId = String(active.id)
     const overId = String(over.id)
     const state = useBoardStore.getState()
+    snapshot.current = null
 
     if (active.data.current?.type === 'list') {
       const target = findListId(overId)
@@ -134,12 +153,16 @@ export default function BoardPage() {
       return
     }
 
-    // Card: cross-list moves already happened in dragOver; finish same-list ordering here.
+    // Card: cross-list moves already happened locally in dragOver; finish same-list ordering,
+    // then save the final list and position to the database ONCE.
     const listId = findListId(activeId)
-    if (!listId || state.lists[overId] || findListId(overId) !== listId) return
-    const ids = state.lists[listId].cardIds
-    const to = ids.indexOf(overId)
-    if (ids.indexOf(activeId) !== to) moveCard(activeId, listId, to)
+    if (!listId) return
+    if (!state.lists[overId] && findListId(overId) === listId) {
+      const ids = state.lists[listId].cardIds
+      const to = ids.indexOf(overId)
+      if (ids.indexOf(activeId) !== to) moveCard(activeId, listId, to)
+    }
+    commitCardPosition(activeId)
   }
 
   return (
@@ -156,7 +179,7 @@ export default function BoardPage() {
         onDragStart={handleDragStart}
         onDragOver={handleDragOver}
         onDragEnd={handleDragEnd}
-        onDragCancel={() => setActive(null)}
+        onDragCancel={handleDragCancel}
       >
         <div className="lists">
           <SortableContext items={board.listIds} strategy={horizontalListSortingStrategy}>

@@ -154,3 +154,21 @@ a { color: var(--accent); }
   .search { width: 100%; }
   .board-bar { flex-wrap: wrap; }
 }
+
+/* Phase 4: auth, header, status */
+.app-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.header-right { display: flex; align-items: center; gap: 8px; }
+.user-email { font-size: 0.85rem; color: var(--muted); }
+
+.auth { width: min(420px, 100%); }
+.auth-form { display: flex; flex-direction: column; gap: 14px; }
+.auth-form label { display: flex; flex-direction: column; gap: 6px; font-size: 0.85rem; font-weight: 600; color: var(--muted); }
+.auth-form input { font: inherit; font-weight: 400; padding: 10px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); color: var(--ink); }
+.auth-form input:focus { border-color: var(--accent); outline: none; }
+.auth-form .btn { padding: 10px 12px; }
+.btn:disabled { opacity: 0.6; cursor: not-allowed; }
+.form-error { margin: 0; color: var(--danger); font-size: 0.9rem; }
+.form-notice { margin: 0; color: var(--ink); font-size: 0.9rem; padding: 10px 12px; border-radius: 6px; background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.auth-switch { margin-top: 18px; color: var(--muted); font-size: 0.9rem; }
+
+.banner { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 24px; font-size: 0.9rem; background: color-mix(in srgb, var(--danger) 14%, var(--surface)); border-bottom: 1px solid color-mix(in srgb, var(--danger) 40%, transparent); }

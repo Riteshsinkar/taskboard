@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import { supabase } from '../lib/supabase'
 import type { Board, Card, List } from '../types'
 import type { LabelId } from '../labels'
+import { positionBetween } from '../utils/position'
 
 const uid = () => crypto.randomUUID()
 
@@ -9,16 +10,6 @@ const omit = <T,>(record: Record<string, T>, keys: string[]) => {
   const copy = { ...record }
   keys.forEach((k) => delete copy[k])
   return copy
-}
-
-// Fractional positions: to put an item between two others, take the midpoint.
-// Moving an item then updates ONE row instead of renumbering the whole list.
-const GAP = 1000
-const positionBetween = (before?: number, after?: number) => {
-  if (before === undefined && after === undefined) return GAP
-  if (before === undefined) return (after as number) - GAP
-  if (after === undefined) return before + GAP
-  return (before + after) / 2
 }
 
 interface BoardRow { id: string; title: string; created_at: string }

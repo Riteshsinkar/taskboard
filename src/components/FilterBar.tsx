@@ -14,12 +14,19 @@ export default function FilterBar() {
   return (
     <div className="filters" role="search">
       <input
+        id="board-search"
         type="search"
         className="search"
         placeholder="Search cards"
         aria-label="Search cards"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === 'Escape') {
+            setQuery('')
+            e.currentTarget.blur()
+          }
+        }}
       />
       <div className="chip-row" role="group" aria-label="Filter by label">
         {LABELS.map((l) => (

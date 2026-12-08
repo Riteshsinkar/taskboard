@@ -7,18 +7,21 @@ interface UiState {
   openCardId: string | null
   query: string
   labelFilter: LabelId[]
+  shortcutsOpen: boolean
 
   openCard: (id: string) => void
   closeCard: () => void
   setQuery: (query: string) => void
   toggleLabel: (id: LabelId) => void
   clearFilters: () => void
+  setShortcutsOpen: (open: boolean) => void
 }
 
 export const useUiStore = create<UiState>()((set) => ({
   openCardId: null,
   query: '',
   labelFilter: [],
+  shortcutsOpen: false,
 
   openCard: (id) => set({ openCardId: id }),
   closeCard: () => set({ openCardId: null }),
@@ -30,4 +33,5 @@ export const useUiStore = create<UiState>()((set) => ({
         : [...s.labelFilter, id],
     })),
   clearFilters: () => set({ query: '', labelFilter: [] }),
+  setShortcutsOpen: (open) => set({ shortcutsOpen: open }),
 }))

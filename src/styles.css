@@ -12,7 +12,7 @@
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme='light']) {
     --bg: #0f1624;
     --surface: #172033;
     --card: #1f2a42;
@@ -24,6 +24,18 @@
     --danger: #ff7a72;
     color-scheme: dark;
   }
+}
+:root[data-theme='dark'] {
+    --bg: #0f1624;
+    --surface: #172033;
+    --card: #1f2a42;
+    --ink: #e8edf7;
+    --muted: #9aa8c2;
+    --line: #2c3a58;
+    --accent: #6f93ff;
+    --accent-ink: #0f1624;
+    --danger: #ff7a72;
+    color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
@@ -116,7 +128,8 @@ a { color: var(--accent); }
 .due { font-weight: 600; }
 .due-soon { color: #a85d00; }
 .due-overdue { color: var(--danger); }
-@media (prefers-color-scheme: dark) { .due-soon { color: #ffb454; } }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .due-soon { color: #ffb454; } }
+:root[data-theme='dark'] .due-soon { color: #ffb454; }
 .handle:disabled { opacity: 0.3; cursor: not-allowed; }
 
 .chips, .chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -172,3 +185,20 @@ a { color: var(--accent); }
 .auth-switch { margin-top: 18px; color: var(--muted); font-size: 0.9rem; }
 
 .banner { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 24px; font-size: 0.9rem; background: color-mix(in srgb, var(--danger) 14%, var(--surface)); border-bottom: 1px solid color-mix(in srgb, var(--danger) 40%, transparent); }
+
+/* Phase 5: theme select, shortcuts, motion */
+.theme-select { font: inherit; font-size: 0.85rem; padding: 4px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); color: var(--ink); cursor: pointer; }
+.help-btn { border: 1px solid var(--line); font-size: 0.9rem; font-weight: 700; }
+.modal-heading { margin: 0; font-size: 1.2rem; letter-spacing: -0.02em; }
+.shortcut-list { display: grid; grid-template-columns: auto 1fr; gap: 10px 16px; margin: 0; align-items: center; }
+.shortcut-list dt, .shortcut-list dd { margin: 0; }
+kbd { font: inherit; font-size: 0.85rem; font-weight: 700; padding: 2px 8px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; background: var(--card); }
+.shortcut-help { margin: 0; font-size: 0.9rem; color: var(--muted); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}
+
+@media (max-width: 600px) {
+  .user-email { display: none; }
+}
